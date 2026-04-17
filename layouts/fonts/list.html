@@ -1,0 +1,142 @@
+{{ define "main" }}
+<h1 class="lab-title">Font Lab</h1>
+<p class="lab-sub">Each card is a pairing — hero headline, post title, body, and meta text styled with a combo. Click <strong>Apply</strong> to use that pairing across the whole site. <a href="#" class="font-reset">Reset to default</a>.</p>
+<p class="lab-current" data-current-pairing></p>
+
+{{ $pairings := slice
+  (dict
+    "name" "Editorial Classic"
+    "note" "Elegant, quiet authority. Current heading font with a warmer body."
+    "fonts" "Instrument Serif + Figtree + DM Mono"
+    "hero" "'Instrument Serif', serif"
+    "title" "'Instrument Serif', serif"
+    "body" "'Figtree', sans-serif"
+    "meta" "'DM Mono', monospace"
+    "heroItalic" true
+  )
+  (dict
+    "name" "Quiet Humanist"
+    "note" "One family does almost everything. Calm, legible, modern."
+    "fonts" "Figtree (only)"
+    "hero" "'Figtree', sans-serif"
+    "title" "'Figtree', sans-serif"
+    "body" "'Figtree', sans-serif"
+    "meta" "'Figtree', sans-serif"
+  )
+  (dict
+    "name" "Terminal"
+    "note" "Condensed tech label + mono body. Closest to the current site's mood."
+    "fonts" "Asap Condensed + Instrument Serif + DM Mono"
+    "hero" "'Asap Condensed', sans-serif"
+    "title" "'Instrument Serif', serif"
+    "body" "'DM Mono', monospace"
+    "meta" "'DM Mono', monospace"
+    "titleItalic" true
+  )
+  (dict
+    "name" "System 7"
+    "note" "Slab mono headlines over a calm modern sans body. Classic Mac warmth."
+    "fonts" "Monaspace Xenon + Geologica"
+    "hero" "'Monaspace Xenon', monospace"
+    "title" "'Monaspace Xenon', monospace"
+    "body" "'Geologica', sans-serif"
+    "meta" "'Monaspace Xenon', monospace"
+  )
+  (dict
+    "name" "Field Manual"
+    "note" "Friendly engineering doc — soft sans display, humanist mono body."
+    "fonts" "Plus Jakarta Sans + Monaspace Argon"
+    "hero" "'Plus Jakarta Sans', sans-serif"
+    "title" "'Plus Jakarta Sans', sans-serif"
+    "body" "'Monaspace Argon', monospace"
+    "meta" "'Monaspace Argon', monospace"
+  )
+  (dict
+    "name" "Cosmonaut"
+    "note" "Thin condensed display + clean variable sans. Spacecraft instrument panel."
+    "fonts" "Strait + Geologica + Monaspace Krypton"
+    "hero" "'Strait', sans-serif"
+    "title" "'Strait', sans-serif"
+    "body" "'Geologica', sans-serif"
+    "meta" "'Monaspace Krypton', monospace"
+  )
+}}
+
+<div class="font-grid">
+{{ range $pairings }}
+  <section class="font-card">
+    <header class="font-card-head">
+      <div class="font-card-titles">
+        <h2>{{ .name }}</h2>
+        <span class="kind">{{ .fonts }}</span>
+      </div>
+      <button type="button" class="apply-pairing"
+        data-name="{{ .name }}"
+        data-display="{{ .hero }}"
+        data-body="{{ .body }}">Apply &rarr;</button>
+    </header>
+    <p class="pair-note">{{ .note }}</p>
+
+    <div class="sample sample-hero" style="font-family: {{ .hero | safeCSS }};{{ if .heroItalic }} font-style: italic;{{ end }}">
+      Hey, I'm Steven.
+    </div>
+
+    <div class="sample sample-post" style="font-family: {{ .title | safeCSS }};{{ if .titleItalic }} font-style: italic;{{ end }}">
+      API Hardening Strategies
+    </div>
+
+    <p class="sample sample-body" style="font-family: {{ .body | safeCSS }};">
+      I'm a web developer based in Minnesota. I build things with Laravel and Vue. Good design should feel inevitable — like the words already knew where they wanted to live.
+    </p>
+
+    <p class="sample sample-meta" style="font-family: {{ .meta | safeCSS }};">
+      Posted Feb 26, 2026 &middot; 4 min read
+    </p>
+  </section>
+{{ end }}
+</div>
+
+<script>
+  (function() {
+    var key = 'font-pairing';
+    var current = document.querySelector('[data-current-pairing]');
+
+    function refreshCurrent() {
+      var saved = localStorage.getItem(key);
+      if (!saved) {
+        current.innerHTML = 'Currently using: <strong>default</strong> (Instrument Serif + DM Mono)';
+        return;
+      }
+      try {
+        var p = JSON.parse(saved);
+        current.innerHTML = 'Currently using: <strong>' + (p.name || 'custom') + '</strong>';
+      } catch(e) {
+        current.textContent = '';
+      }
+    }
+    refreshCurrent();
+
+    document.querySelectorAll('.apply-pairing').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var p = {
+          name: btn.dataset.name,
+          display: btn.dataset.display,
+          body: btn.dataset.body
+        };
+        localStorage.setItem(key, JSON.stringify(p));
+        document.documentElement.style.setProperty('--serif', p.display);
+        document.documentElement.style.setProperty('--mono', p.body);
+        refreshCurrent();
+      });
+    });
+
+    document.querySelector('.font-reset').addEventListener('click', function(e) {
+      e.preventDefault();
+      localStorage.removeItem(key);
+      document.documentElement.style.removeProperty('--serif');
+      document.documentElement.style.removeProperty('--mono');
+      refreshCurrent();
+    });
+  })();
+</script>
+{{ end }}

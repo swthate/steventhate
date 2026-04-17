@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      var saved = localStorage.getItem('theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+
+      var pairing = localStorage.getItem('font-pairing');
+      if (pairing) {
+        try {
+          var p = JSON.parse(pairing);
+          if (p.display) document.documentElement.style.setProperty('--serif', p.display);
+          if (p.body) document.documentElement.style.setProperty('--mono', p.body);
+        } catch(e) {}
+      }
+    })();
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} &middot; {{ .Site.Title }}{{ end }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Asap+Condensed:ital,wght@0,400;0,500;0,600;1,400&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Figtree:ital,wght@0,400;0,500;0,700;1,400&family=Geologica:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=Monaspace+Argon:ital,wght@0,400;0,500;0,700;1,400&family=Monaspace+Krypton:wght@400;500;700&family=Monaspace+Xenon:wght@400;500;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Strait&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="titlebar">
+    <a href="/" class="titlebar-text">steventhate.dev</a>
+    <span class="titlebar-path" aria-hidden="true">{{ if .IsHome }}~/{{ else }}~{{ .RelPermalink }}{{ end }}</span>
+  </div>
+  <header>
+    <nav>
+      <a href="/" class="nav-link{{ if .IsHome }} active{{ end }}">Home</a>
+      <a href="/colophon/" class="nav-link{{ if or (eq .Section "colophon") (eq .RelPermalink "/colophon/") }} active{{ end }}">Colophon</a>
+      <a href="/fonts/" class="nav-link{{ if or (eq .Section "fonts") (eq .RelPermalink "/fonts/") }} active{{ end }}">Fonts</a>
+      <a href="/colors/" class="nav-link{{ if or (eq .Section "colors") (eq .RelPermalink "/colors/") }} active{{ end }}">Colors</a>
+      <button type="button" class="theme-toggle" aria-label="Toggle color theme">
+        <span data-theme-label></span>
+      </button>
+    </nav>
+
+    <script>
+      (function() {
+        var btn = document.querySelector('.theme-toggle');
+        var label = btn.querySelector('[data-theme-label]');
+        function render() {
+          var t = document.documentElement.getAttribute('data-theme');
+          label.textContent = t === 'dark' ? '[ light ]' : '[ dark ]';
+        }
+        render();
+        btn.addEventListener('click', function() {
+          var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+          localStorage.setItem('theme', t);
+          render();
+        });
+      })();
+    </script>
+  </header>
+
+  <main>
+    {{ block "main" . }}{{ end }}
+  </main>
+
+  <footer>
+    <p>&copy; {{ now.Year }} {{ .Site.Title }}</p>
+  </footer>
+</body>
+</html>

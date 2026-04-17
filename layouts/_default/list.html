@@ -1,0 +1,19 @@
+{{ define "main" }}
+<h1 class="lab-title">{{ .Title }}</h1>
+
+<div class="post-grid">
+  {{ range .Pages.ByDate.Reverse }}
+  <article class="post-card">
+    <header class="post-card-head">
+      <div class="post-card-titles">
+        <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+        <time class="kind">{{ .Date.Format "Jan 2, 2006" }}</time>
+      </div>
+    </header>
+    {{ with .Summary }}
+    <p class="post-summary">{{ . | plainify | truncate 240 }}</p>
+    {{ end }}
+  </article>
+  {{ end }}
+</div>
+{{ end }}
